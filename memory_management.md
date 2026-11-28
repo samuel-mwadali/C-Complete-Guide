@@ -74,12 +74,72 @@ Be careful: sizeof(*ptr1) tells C to measure the size of the data at the address
 Note: The sizeof operator cannot measure how much dynamic memory is allocated. When measuring dynamic memory, it only tells you the size of the data type of the memory. For example, if you reserve space for 5 float values, the sizeof operator will return 4, which is the number of bytes needed for a single float value.<br>
 Let's use dynamic memory to improve the students example above.<br>As noted previously, we cannot use sizeof to measure how much memory was allocated, we have to calculate that by multiplying the amount of items by the size of the data type.
 ```c
-int * students;
-int numStudents = 12;
-students = calloc(numStudents, sizeof(*students));
-printf("%zu", numStudents * sizeof(*students));
+#include <stdio.h>
+#include <stdlib.h>
+int main(){
+    int *students;
+    int numStudents = 12;
+    students = calloc(numStudents, sizeof(*students));
+    printf("%zu", numStudents * sizeof(*students));
+    return 0;
+}
+```
+```text
+48
 ```
 ## Notes
 When working with dynamic memory allocation, you should also check for errors and free memory at end of the program. You will learn more about this in the next chapters.
 ## Stack Memory
 For completeness, it is worth mentioning stack memory. Stack memory is reserved for variables that declared inside functions (like the students array in main() ). Just like static memory, its size is decided before the program runs, and C handles it automatically, you do not need to allocate or free it yourself.<br>When a function is called, stack memory is allocated for the variables in the function. When the function returns the stack memory is freed.<br>It is good to be aware of stack memory to be able to handle the memory usage of nested function calls and recursion. Recursion that repeats itself too many times may take up too much stack memory. When that happens it is called a stack overflow.
+---
+# **C Access Memory**
+## Access Dynamic Memory
+Dynamic memory behaves like an array, with its data type specified by the type of the pointer.<br>As with arrays, to access an element in dynamic memory, refer to its index number.
+```c
+ptr[0] = 12
+```
+You can also dereference the pointer to access the first element
+```c
+*ptr = 12;
+```
+**Example**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+int main(){
+    // Allocate memory
+    int *ptr;
+    ptr = calloc(4, sizeof(*ptr));
+
+    // Write to the memory
+    *ptr = 2;
+    ptr[1] = 4;
+    ptr[2] = 6;
+
+    // Read from the memory
+    printf("%d\n", *ptr);
+    printf("%d %d %d",ptr[1], ptr[2], ptr[3]);
+    return 0;
+}
+```
+```text
+2                                                                                                                       4 6 0 
+```
+ptr[3] prints 0, because calloc() writes zeroes into all of the memory it allocates.
+## A note about data types
+Dynamic memory does not have its own data type it is just a sequence of bytes. The data in the memory can be interpreted as a type based on the data type of the pointer.<br> In this example a pointer to four bytes can be interpreted as one int value (4 bytes) or as an array of 4 char values (1 byte each)
+```c
+#include <stdio.h>
+#include <stdlib.h>
+int main(){
+    int *ptr1 = malloc(4);
+    char *ptr2 = (char*)ptr1;
+    ptr1[0] = 1684234849;
+    printf("%d is %c %c %c %c", *ptr1, ptr2[0], ptr2[1], ptr2[2], ptr2[3]);
+    return 0;
+}
+```
+```text
+1684234849 is a b c d
+```
+On most computers, the four bytes of the number 1684234849 are the character codes for a, b, c and d. That is why the same memory can be read as one int, or as four char values.
