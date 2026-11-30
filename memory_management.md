@@ -91,6 +91,7 @@ int main(){
 When working with dynamic memory allocation, you should also check for errors and free memory at end of the program. You will learn more about this in the next chapters.
 ## Stack Memory
 For completeness, it is worth mentioning stack memory. Stack memory is reserved for variables that declared inside functions (like the students array in main() ). Just like static memory, its size is decided before the program runs, and C handles it automatically, you do not need to allocate or free it yourself.<br>When a function is called, stack memory is allocated for the variables in the function. When the function returns the stack memory is freed.<br>It is good to be aware of stack memory to be able to handle the memory usage of nested function calls and recursion. Recursion that repeats itself too many times may take up too much stack memory. When that happens it is called a stack overflow.
+
 ---
 # **C Access Memory**
 ## Access Dynamic Memory
@@ -143,3 +144,75 @@ int main(){
 1684234849 is a b c d
 ```
 On most computers, the four bytes of the number 1684234849 are the character codes for a, b, c and d. That is why the same memory can be read as one int, or as four char values.
+
+---
+# **C Reallocate Memory**
+## Reallocate Memory
+If the amount of memory you reserved in not enough, you can reallocate it to make it larger.<br>Reallocating reserves a different (usually larger) amount of memory while keeping the data that was stored in it><br>You can change the size of allocated memory with the realoc() function:<br>The realloc() function takes tow parameters:
+```c
+int *ptr2 = realloc(ptr1, size);
+```
+- The first parameter is a ponter to the memory that is being resized.
+- The second parameter specifies the new size of allocated memory, measured in bytes.
+
+The realloc() function tries to resize the memory at ptr1 and return the same memory address. If it cannot resize the memory at the current then it will allocate memory at a different address and return the new address instead.<br>
+**Note:** When realloc() returns a different memory address, the memory at the original address is no longer reserved and it is not safe to use.When the reallocation is done it is good to assign the new pointer to the previous variable so that the old pointer cannot be used accidentally.<br> **Example** <br> Increase the size of allocated memory:
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(){
+    int *ptr1, *ptr2, size;
+
+    // Allocate memory for four integers
+    size = 4 * sizeof(*ptr1);
+    ptr1 = malloc(size);
+
+    printf("%d bytes allocated at address %p \n", size, ptr1);
+
+    // Resize the memory to hold six intergers
+    size = 6 * sizeof(*ptr1);
+    ptr2 = realloc(ptr1, size);
+
+    printf("%d bytes reallocated at address %p \n", size, ptr2);
+}
+```
+```text
+16 bytes allocated at address 000001E2B4D642D0
+24 bytes reallocated at address 000001E2B4D64570
+```
+## NULL Pointer & Error Checking
+The realloc() function returns a NULL pointer if is not able to allocate more memory. This is very unlikely, but it is worth keeping in mind when you need your code to be failproof.<br>The following example checks whether realloc() is able to resize the memory or not, by checking for a NULL pointer.<br> **Example** <br> Check for a NULL pointer.
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(){
+    int *ptr1, *ptr2;
+
+    // Allocate memory
+    ptr1 = malloc(4);
+
+    // Attempt to resize the memory
+    ptr2 = realloc(ptr1, 8);
+
+    // Check whether realloc is able to resize the memory or not
+    if (ptr2 == NULL){
+        // If reallocation fails
+        printf("Failed. Unable to resize memory");
+    } else {
+        // If reallocation is succesful
+        printf("Success. 8 bytes reallocated at address %p \n", ptr2);
+        ptr1 = ptr2; // Update ptr1 to point to the newly allocated memory
+        }
+}
+
+```
+```text
+Success. 8 bytes reallocated at address 000001DADB629170
+```
+**Note:** You should always include error checking (if pointer == NULL) when allocating memory.<br>**Note** You should always free, or release, allocated memory when you are done using it. This is important to make sure that your program behaves as expected, but it will also make it more maintainable and efficient.<br>To free memory, simply use free() function.<br> **Example** <br> Free allocated memory
+```c
+// free allocated memory
+free(ptr1):
+```
