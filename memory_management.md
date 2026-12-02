@@ -216,3 +216,118 @@ Success. 8 bytes reallocated at address 000001DADB629170
 // free allocated memory
 free(ptr1):
 ```
+# **C Deallocate Memory**
+## Deallocate (free) Memory
+When you no longer need a block of memory you should deallocate it. Deallocation is also referred to as "freeing" the memory.<br>Dynamic memory stays reserved until it is deallocated or until the program ends.<br>Once the memory is deallocated, it can be used again, for example when another part of your program allocates memory.
+## Free Memory
+To deallocate memory, use the free() function.
+```c
+free(pointer);
+```
+The pointer parameter is a pointer to the address of the memory to be deallocated.
+```c
+int *ptr;
+ptr = malloc(sizeof(*ptr));
+
+free(ptr);
+ptr = NULL;
+```
+It is considered a good practice to set a pointer to NULL after freeing memory so that you that you cannot accidentally continue using it<br>If you continue using memory after it has been freed, you may corrupt data in another part of your program, or make the program crash. <br> **Example** <br> A working example including error checking and freeing.
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+
+int main(){
+    int *ptr;
+    ptr = malloc(sizeof(*ptr));
+    // Allocate memory for one integer
+
+    // If memory cannot be allocated, print a message and end the main() function
+    if (ptr == NULL){
+            printf("Unable to allocate memory");
+            return 1; // Exit the program with an error code
+    }
+    // Set the value of the integer
+    *ptr = 20;
+
+    // Print the integer value_type
+    printf("Integer value: %d\n", *ptr);
+
+    // Free allocated memory
+    free(ptr);
+
+    // Set the pointer to NULL to prevent it from being accidentally used
+    ptr = NULL;
+}
+```
+```text
+Integer value: 20
+```
+## Memory leaks
+A memory leak happens when dynanmic memory is allocated but never freed.<br>If a memory leak happens in loop or in a function that is called frequently it could take up too much memory and cause the computer to slow down.<br>There a risk of a memory leak if a pointer to dyanmic memory is lost before the memory is lost before the memory can be freed.This can happen accidentally, so it is important to be careful and keep track of pointers to dynamic memory.<br>Here are some examples of how a pointer to dyanmic memory may be lost.<br> **Example**<br>The pointer is overwritten
+```c
+int x = 5;
+int *ptr;
+ptr = calloc(2, sizeof(*ptr));
+ptr = &x;
+```
+int this example, after the pointer is changed to point at x, the point at x, the memory allocated by calloc() can no longer be accessed.
+```c
+ptr = calloc(2, sizeof(*ptr));
+# ptr -> [0][0]
+# ptr points to the memory from calloc()
+
+ptr = &x;
+# ptr -> x[5]
+# Lost still reserved, but nothing points to it.
+# Now ptr points to x. The memory from calloc() can never be freed.
+```
+**Example 2** <br> The pointer exists only inside a function.
+```c
+void myFunction(){
+    int *ptr;
+    ptr = malloc(sizeof(*ptr));
+}
+int main(){
+    myFunction();
+    printf("The fuction has ended");
+    return 0;
+}
+```
+In this example, the memory that was allocated inside of the function remains allocated after the function ends but it cannot be accessed anymore.<br>One way to prevent this problem is to free the memory before the function ends.
+```text
+Whie myFunction() runs
+ptr -> [?]
+ptr points to the memory from malloc()
+After myFunction() has ended
+[?]
+    lost: still reserved, but nothing points to it.
+ptr was a local variable, so it is removed when the functions ends. The memory is not.
+```
+**Example 3**<br>The pointer gets lost when rallocation fails.
+```c
+int *ptr;
+ptr = malloc(sizeof(*ptr));
+ptr = realloc(ptr, 2*sizeof(*ptr));
+```
+If realloc() is unable to reallocate memory it will return a pointer to NULL and the original memory will remain reserved.<br>In this example, if realloc() fails then the NULL pointer is assigned to the ptr variable, overwriting the original memory address so that it cannot be accessed anymore
+```text
+ptr = maloc(sizeof(*ptr));
+ptr -> [?]
+ptr points to the memory from malloc()
+ptr = realloc(ptr, 2*sizeof(*ptr));
+ptr = NULL
+    lost: still reserved, but nothing points to it
+if realloc() fails, it returns NULL. NULL is stored in ptr, and the address of the original memory is gone.
+```
+To avoid this, store the result of realloc() in second pointer first, and check it for NULL, like in the Reallocate Memory chapter.<br>
+
+**Summary**<br>
+In summary, when managing memory in C, use best practices.
+
+- Remember to check for errors (NULL return values) to find out if memory allocation was successful or not.
+- Prevent memory leaks - Always remember to free memory that is no longer used, or else the the program might underperform or even worse, crash if it runs out of memory.
+- Set the pointer to NULL after freeing memory so that you cannot accidentally continue using it.
+
+*Tip:* You will learn more about NULL in our NULL chapter.
