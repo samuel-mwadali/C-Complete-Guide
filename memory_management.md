@@ -625,3 +625,120 @@ numItems is 44 and size is 50. The memory grew 4 times and 6 places are not used
 ```
 ## Why do we reserve 10 items at a time?
 Optimiizing is a balancing act between memory and performance. Even though we may be allocating some memory that we are no using, reallocating memory too frequently can be ineffcient. There is a balance between allocating too much memory and allocating memory too frequently.<br>We choose the number 10 for this example, but it depends on how much data you expect and how often it changes. For example, if we know beforehand that we are going to have exactly 44 items then we can allocate memory for exactly 44 items and only allocate it once.
+# **C Memory Mistakes**
+## Common Memory Mistakes
+In the previous chapters, you learned how to allocate, use and free memory. C gives you a lot of control over memory, but it does not check if you use it correctly.<br>
+Memory mistakes are some of the most common bugs in C. The compiler usually does not warm you, and the program may even seem to work. But later, it can print wrong values, or suddenly crash.<br>In C, this is called undefined behavior. the result cannot be predicted, and it can be differently every time you run the program<br>In this chapter, you will learn the most common memory mistakes, and how to avoid them.
+## Writing Outside an Array
+An array has a fixed size. If an array has 3 elements, the indexes are 0, 1 and 2. C does not stop you if you use index 3, so the program writes to memory that does not belong to the array:
+```c
+int numbers[3];
+int i;
+
+for (i = 0; i <= 3; i++){
+    numbers[i] = i * 10; // numbers[3] is outside the array
+    }
+```
+This is called a buffer overflow. It can change the value of the other variables or crash the program.<br>The fix: make sure the index stays inside the array. Use i < 3, not i <= 3:
+**Example** <br>
+```c
+int numbers[3];
+int i;
+
+for (i = 0; i < 3; i++){
+    numbers[i] = i * 10;
+}
+
+for (i = 0; i < 3; i++){
+    printf("%d\n", numbers[i]);
+}
+```
+The same can happen with strings. "Christopher" needs 12 characters( 11 letters and the \0), so id does not fit in a string of 5:
+```c
+char name[5];
+strcpy(name, "Christopher");
+```
+Make sure the string is big enough for all the characters and the \0:
+```c
+char name[20];
+strcpy(name, "Christopher);
+``` 
+## Using Memory After free()
+After you memory, it no longer belongs to your program. The pointer still holds the old address, but the memory may already be used for something else:
+```c
+int *ptr = malloc(sizeof(*ptr));
+*ptr = 20;
+
+free(ptr);
+printf("%d\n", *ptr);
+```
+A pointer that points to memory that is no longer valid is called a dangling pointer.<br>
+The fix: set the pointer to NULL after free(), like you learned in the Deallocate Memory chapter.Then you can check if the pointer is NULLL before you use it.<br>**Example** <br>
+```c
+int *ptr = malloc(sizeof(*ptr));
+*ptr = 20;
+printf("%d\n", *ptr);
+
+free(ptr);
+ptr = NULL;
+
+if (ptr != NULL){
+    printf("%d\n", *ptr);
+} else {
+    printf("The memory is freed\n");
+}
+```
+## Returning the Address of a local Variable
+A local variable only exists while its function runs. When the function ends, the variable is removed, so its address is no longer valid
+```c
+int *getNumber(){
+    int number = 10;
+    return &number; // number is removed when the function ends
+}
+```
+The pointer that getNumber() returns is a dangling pointer.<br>The fix: if you need the memory after the function ends, allocate it with malloc(). Remember to free it when you are done:
+```c
+int *getNumber(){
+    int *ptr = malloc(sizeof(*ptr));
+    if (ptr != NULL){
+        *ptr = 10;
+    }
+    return ptr;
+}
+int main() {
+    int *number = getNumber();
+
+    if (number != NULL){
+        printf("%d\n", *number);
+        free(number);
+    }
+    return 0;
+}
+```
+*Tip:* If you only need the value, return the value itself(int instead of int*)
+## Freeing Memory Twice
+Calling free() two lines on the same memory can crash the program
+```c
+int *ptr = malloc(sizeof(*ptr));
+
+free(ptr);
+free(ptr); //The memory is already freed
+```
+The fix: set the pointer to NULL after free(). Calling free() with NULL does nothing so the second call is safe
+```c
+int *ptr = malloc(sizeof(*ptr));
+
+free(ptr);
+ptr = NULL;
+
+free(ptr); // Safe: free(NULL) does nothing
+printf("The program is still running\n");
+```
+## Summary
+| Mistake | How to avoid it |
+| --- | --- |
+| Writing outside an array(buffer overflow) | Make sure the index is between 0 and the size minus 1, and that strings have room for the \0 |
+| Using memory after free() | Set the pointer to NULL after free (), and check for NULL before you use it. |
+| Returning the address of a local variable | Use malloc(), or return the value itself |
+| Freeing memory twice | Set the pointer to NULL after free() |
+| Forgetting to free memory (memory leak) | Free memory when you no longer need it. |
