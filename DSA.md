@@ -72,3 +72,102 @@ The DSA chapters use these C topics.
 * Memory Management
 * NULL
 * Macros
+
+# **DSA Searching**
+## Linear Search
+Let's play a game. A friend picks a secret number 1 to 100. You guess, and your friend says "higher" or "lower".<br>What is the smartest first guess?
+<br>Linear search is the simplest way to find a value.Check each item, one by one, from the start. Stop when you find the value, or when you each reach the end.<br>It is like looking for your keys by checking every pocket, one after another.<br>Here is a linear search in C, where we search for the value 7.
+
+```c
+#include <stdio.h>
+
+// Returns the index of the value, or -1 if it is not found
+int linearSearch(int arr[], int length, int value){
+    for (int i = 0; i < length; i++>){
+        if (arr[i] == value){
+            return i;
+        }
+    }
+}
+int main(){
+    int numbers[] = {4, 9, 2, 7, 5, 8};
+    int length = sizeof(numbers) / sizeof(numbers[0]);
+
+    int index = linearSearch(numbers, length, 7);
+
+    if (index != -1){
+        printf("Found 7 at index %d\n", index);
+    } else {
+        printf("7 was not found\n");
+    }
+    return 0;
+}
+```
+## Binary Search
+Binary search is much faster, but it only works on a sorted array. Here is how it works.
+* Look at the item in the middle
+* If it is the value you want, you are done!
+* If the value you want is bigger, search only the right half. If it is smaller, search only the left half
+* Repeat with the half that is left.
+
+Here is binary search in C. It prints every item it checks
+```c
+#include <stdio.h>
+
+// Returns the index of the value, or -1 if it is not found
+int binarySearch(int arr[], int length, int value){
+    int low = 0;
+    int high = length - 1;
+
+    while (low <= high){
+        int middle = (low + high) / 2;
+        printf("Checking index %d (value %d))\n", middle, arr[middle]);
+
+        if (arr[middle] == value){
+            return middle; // Found it 
+        } else if (arr[middle] < value){
+            low = middle + 1; // Search the right half
+        } else {
+            high = middle - 1; // Search the left half
+        }
+    }
+    return -1; // Not found
+}
+int main(){
+    int numbers[] = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};
+    int length = sizeof(numbers) / sizeof(numbers[0]);
+
+    int index = binarySearch(numbers, length, 23);
+
+    if (index != -1){
+        printf("Found 23 at index %d\n", index);
+    } else {
+        printf("23 was not found\n")
+    }
+    return 0;
+}
+```
+```text
+```
+## Example Explained
+- low and high mark the part of the array we still search. At the start, that is the whole array.
+- middle is the index in the middle of that part.
+- if the middle value is too small, we move low past the middle. If it is too big, we move high before the middle.
+- when low becomes bigger than high, there is nothing left to search, so the value is not in the array.
+## Linear Search vs Binary Search
+How many checks does each need in the worst case?
+
+| Number of items | Linear Search | Binary Search |
+| :--- | :--- | :--- |
+| 10 | 10 checks | 4 checks |
+| 100 | 100 checks | 7 checks |
+| 1000 | 1000 checks | 10 checks |
+| 1000000 | 1000000 checks | 20 checks |
+
+Binary search is amazingly fast.Even with million items, it needs only 20 checks!<br>And now the answer to the guessing game: the smartest first guess is 50, right in the middle. Then keep guessing the middle of what is left.That is binary search, and you will always find the number in 7 guesses or fewer.<br>*Tip:* Which one should you use? If the data is not sorted, or the array is small, use linear search. If the data is sorted and large, use binary search.
+## Summary
+- *Linear search* checks every item, one by one. It works on any array.
+- *Binary search* checks the middle item and throws away half of the items at every step.
+- Binary search is much faster, but the array must be sorted.
+
+Binary search needs sorted data. So how do you sort an array?
