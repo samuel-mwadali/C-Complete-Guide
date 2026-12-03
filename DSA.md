@@ -295,3 +295,125 @@ int main(){
 - In real programs, use qsort(). It is fast and ready to use.
 
 So far, you have searched and sorted arrays. Now it is time to build your own data structures, starting with the stadk.
+
+---
+# **C DSA Stacks
+## What is a Stack?
+Think of a stack of plates. You put a new plate on the top. When you need a plate, you take the one on the top.<br>The last plate you put on is the first plate you take off. The is exactly how a stack works in programming.<br>A stack is a data structure where you add and remove items at the same end the top.<br>The last item you add is the first item you remove. This rule is called LIFO(last in, First Out)<br>You use stacks every day, maybe withour knowing it
+- The undo button in a text editor removes your last change first.
+- The back button in a web browser goes to the page you visited last.
+- C itself uses a stack to remember which function to return to when a function call ends.
+## Stack Operations
+A stack has a few basic operations
+| Operations | What it does |
+| :--- | :--- |
+| push | Adds an item to the top |
+| pop | Removes the item from the top |
+| peek | Looks at the top item, without removing it |
+| isEmpty | Checks if the stack has no items |
+
+```c
+#include <stdio.h>
+int main(){
+    int stack[5];
+    int top = -1; //-1 means the stack is empty
+
+    // Push 10, 20 and 30
+    top++;
+    stack[top] = 10;
+    top++;
+    stack[top] = 20;
+    top++;
+    stack[top] =30;
+
+    printf("Top item: %d\n", stack[top]);
+
+    // Pop the item
+    printf("Popped: %d\n", stack[top]);
+    top--;
+
+    printf("Top item now: %d\n", stack[top]);
+
+    return 0;
+}
+```
+Did you notice? Pop does not erase the number 30. It only moves top down. The value is still in the array, but is no longer part of the stack.
+## Stack functions
+Writing top++ again and again gets messy. It is better to put each operation in its own function<br>In the example below
+
+- #define MAX 5 gives the number 5 a name, so the size is easy to change
+- stack and top are created outside main(), so all the functions can use them.
+```c
+#include <stdio.h>
+#define MAX 3
+
+int stack[MAX];
+int top = -1;
+
+void push(int value){
+    if (top == MAX - 1){
+        printf("Overflow! Cannot push %d", value);
+        return;
+    }
+    top++;
+    stack[top] = value;
+    printf("Pushed %d\n", value);
+}
+int top(){
+    if (top == -1){
+        printf("Underflow! The stack is empty\n");
+        return value;
+    }
+    int value = stack[top];
+    top--;
+    printf("Popped %d\n", value);
+    return value;
+}
+int main(){
+    push(1);
+    push(2);
+    push(3);
+    push(4); // The stack is full
+
+    pop();
+    pop();
+    pop();
+    pop(); // The stack is empty
+
+    return 0;
+}
+```
+## Real-life Example: Reverse a word
+A stack gives items in reverse order. That makes it perfect for reversing things!<br>Push every letter of a word onto the stack. Then pop them all off again
+```c
+#include <stdio.h>
+#include <string.h>
+int main(){
+    char word[] = "HELLO";
+    int length = strlen(word);
+    char stack[20];
+    int top = -1;
+
+    // Push every letter
+    for (int i = 0; i < length; i++){
+        top++;
+        stack[top] = word[i];
+    }
+    // Pop every letter
+    printf("Reversed: ");
+    while (top != -1){
+        printf("%c", stack[top]);
+        top--;
+    }
+    printf("\n");
+    return 0;
+}
+```
+*Tip:* Try your name! change "HELLO" to any word with fewer than 20 letters.
+## Summary
+- A store adds and removes items at the top Last In, First Out(LIFO)
+- push adds an item, pop removes an item, and peek looks at the top item.
+- You can build a stack with an array and a top index.
+- Always check for overflow (full stack) and underflow (empty stack)
+
+A stack always takes the newest item. What if you want the oldest item instead? Then you need a queue.
