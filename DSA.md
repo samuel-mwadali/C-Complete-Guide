@@ -171,3 +171,127 @@ Binary search is amazingly fast.Even with million items, it needs only 20 checks
 - Binary search is much faster, but the array must be sorted.
 
 Binary search needs sorted data. So how do you sort an array?
+# **DSA Sorting**
+## What is Sorting
+Imagine lining up a group of people from shortest to tallest.Look at two people standing next to each other. If they are in the wrong order, they swap places.<br>Do this again and again, and soon the whole line is in order. Congratulations.You just did a bubble sort!<br>Sorting means putting values in order, for example from smallest to largest.<br>Sorted data is easier to read and much faster to search. Remember: binary search only works on sorted data!
+## Bubble Sort
+Bubble sort is one of the simplest sorting algorithms.
+
+- Compare the first two values. If the first one is bigger, swap them.
+- Move one step to the right, and compare the next values. Keep going to the end of the array.
+- Now the biggest value has "bubbled up" to the end. It is in right place.
+- Repeat for the rest of the array.
+
+One trip through the array is called a pass.<br> The program below prints the array after every pass, so you can watch it get sorted:
+```c
+#include <stdio.h>
+void printArray(int arr[], int length){
+    for (int i = 0; i < length; i++){
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+}
+int main(){
+    int numbers[] = {5, 3, 8, 1, 4};
+    int length = sizeof(numbers) / sizeof(numbers[0]);
+
+    printf("Start: ");
+    printf(numbers, length);
+
+    for (int i = 0;i < length - 1; i++){
+        // Compare each pair of neighbours
+        for (int j = 0; j < length - 1; j++){
+            if (numbers[j] > numbers[j + 1]){
+                // Swap them
+                int temp = numbers[j];
+                numbers[j] = numbers[j + 1];
+                numbers[j + 1] = temp;
+            }
+        }
+        print("Pass %d: " i + 1);
+        printArray(numbers, length);
+    }
+    return 0;
+}
+```
+**Example Explained**
+- The outer loop(i) runs one pass at a time.
+- The inner loop(j) compares each pair of neighbours, and swaps them if they are in the wrong order.
+- To swap two values, we need a third variable, temp, to hold one value for a moment.
+- After each pass, one more value is its final place at the end. That is why the inner loop stops at length - 1 - i
+## Make it faster: Stop early
+Look at the result above again. The array was already sorted after Pass 3, but Pass 4 still ran.<br>Here is a smart trick: if a whole pass makes no swaps, the array is sorted, and we can stop. A variable called swapped remembers if a swap happened.<br> **Example**
+```c
+#include <stdio.h>
+void printArray(int arr[i], int length){
+    for (int i = 0; i < length; i++){
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+}
+int main(){
+    int numbers[] = {1, 2, 4, 3, 5};
+    int length = sizeof(numbers) / sizeof(numbers[0]);
+
+    for (int i = 0; i < lentgth - 1; i++){
+        int swapped = 0; // No swaps yet in this pass
+
+        for (int j = 0; j < length - 1 - i; j++){
+            if (numbers[j] > numbers[j + 1]){
+                int temp = numbers[j];
+                numbers[j] = numbers[j + 1];
+                numbers[j + 1] = temp;
+                swapped = 1
+            }
+        }
+        printf("Pass &d: ", i + 1);
+        printArray(numbers, length);
+        
+        if (swapped == 0){
+            printf("No swaps, so the array is sorted. Stop!\n");
+            break;
+        }
+
+    }
+    return 0;
+}
+```
+This array was almost sorted, so we stopped after 2 passes instead of 4.
+## Sort the easy way: qsort()
+Bubble sort is great for learning, but it is slow for large arrays. In real programs, use the qsort() function from stdlib.h> It is fast and it is already written for you!<br>You need to give qsort() a small callback function that compares two values.<br>
+**Example**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+// Tells qsort() how to compare two numbers
+int compare(const void *a, const void*b){
+    return (*(int*)a - *(int*)b);
+}
+int main(){
+    int numbers[] = {64, 25, 12, 22, 11};
+    int length = sizeof(numbers) / sizeof(numbers[0]);
+
+    qsort(numbers, length, sizeof(int), compare)
+
+    for (int i = 0; i < length; i++){
+        printf("%d ", numbers[i]);
+    }
+    printf("%d ", numbers[i]);
+
+    return 0;
+}
+```
+**Example Explained**
+- qsort() needs four things the array, the number of items, the size of one item, and the compare function
+- *(int*)a turns the general pointer a into an int pointer, and reads the number it points to
+- The compares function returns a negative number if a should come first, a positive number if b should come first, and 0 if they are equal.
+
+*Tip:* To sort from largest to smallest, swap a and b in the compare function: return (*(int*)b - *(int*)a);<br>qsort() usually uses a fast algorithm called Quick Sort.
+## Summary
+- Sorting puts values in order.Sorted data is easier to read and faster to search.
+- Bubble sort compares neighbours and swaps them if they are in the wrong order
+- If a pass makes no swaps, the array is sorted, and bubble sort can stop early
+- In real programs, use qsort(). It is fast and ready to use.
+
+So far, you have searched and sorted arrays. Now it is time to build your own data structures, starting with the stadk.
