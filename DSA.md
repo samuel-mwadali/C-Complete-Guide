@@ -417,3 +417,176 @@ int main(){
 - Always check for overflow (full stack) and underflow (empty stack)
 
 A stack always takes the newest item. What if you want the oldest item instead? Then you need a queue.
+# **C DSA Queues**
+## What is a Queue?
+Think of people waiting in a line at a shop. New people join at the back. The person at the front is served first.<br>Nobody can skip ahead.That is exactly how a queue works in programming.<br>
+A queue is a data structrue where you add items at the back(the rear) and remove items from the front.
+The first item you add is first item you remove. This rule is called FIFO(First in First out)<br>
+Queues are used whenever things must wait their turn
+- A pointer prints document in they were sent.
+- The letter you type on a keyboard are handled in the order you typed them.
+- In many games, players take turns in fixed order.
+## Queue Operations
+A queue has a few basic operations
+
+| Operation | What it does |
+| :--- | :--- |
+| enqueue | Adds an item all the rear |
+| dequeue | Removes the item at the front |
+| peek | Looks at the front, without removing it |
+| isEmpty | Checks if the queue has no items |
+## Create a Queue with an array
+Like a stack a queue can be built with an array. But a queue needs two index variables
+- front - the index of the first item(the next one to leave)
+- rear - the index of the last item(the one that joined last)
+```c
+#include <stdio.h>
+int main(){
+    int queue[5]
+    int front = 0; // index of the first item
+    int rear = -1 // index of the last item
+
+    // Enqueue 10, 20 and 30 (add at the rear)
+    rear++;
+    queue[rear] = 10;
+    rear++;
+    queue[rear] = 20;
+    rear++
+    queue[rear] = 30;
+
+    // Dequeue (remove from the front)
+    printf("Dequeued: %d\n", queue[front]);
+    front++;
+
+    printf("Front item now: %d\n", queue[front]);
+
+    return 0;
+}
+```
+Compare this with the stack, we added 10, 20, 30 in both cases. The stack gave us 30 first. The queue gives us 10 first.
+## Reuse Empty Spots: The Circular Queue
+The simple quue above has a problem. front and rear only move forward.<br>Imagine q queue with room for 5 items. You add 5 items, then remove 2. Now there are 2 free spots at the start of the array. But rear is already at the end, so you cannot add anything!<br>The fix: when an index reaches the end of the array, send it back to 0. Like the hand of a clock that goes from 12 back to 1.This is called a circular queue.<br>The modulus operatore(%) does this for us:
+```c
+rear = (rear + 1) % MAX;
+```
+With MAX set to 5, rear moves like this:
+| rear | (rear + 1) % 5 |
+| :--- | :--- |
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 3 |
+| 3 | 4 |
+| 4 | 0(back to the start) |
+We also keep a count of the items, os we always know if the queue is full of empty:
+```c
+#include <stdio.h>
+#define MAX 5
+
+int queue[MAX];
+int front = 0;
+int rear = -1;
+int count = 0; // Number of items in the queue
+
+void enqueue(int value){
+    if (count == MAX){
+        printf("Queue is full!\n");
+        return;
+    }
+    rear = (rear + 1) % MAX;
+    queue[rear] = value;
+    count++;
+}
+int dequeue(){
+    if (count == 0){
+        printf("Queue is empty!\n");
+        return -1;
+    }
+    int value = queue[front];
+    front = (front + 1) % MAX;
+    count--;
+    return value;
+}
+int peek(){
+    if (count == ){
+    printf("Queue is empty!\n");
+    return -1;
+    }
+    return queue[front];
+}
+// Rwturns 1 (true) if the queue is empty
+int isEmpty(){
+    return count == 0;
+}
+int main(){
+    enqueue(10);
+    enqueue(20);
+    enqueue(30);
+
+    printf("Front item: %d\n", peek());
+
+    // Dequeue items until the queue is empty
+    while (!isEmpty()){
+        printf("Dequeued: %d\n", dequeue());
+    }
+    return 0;
+}
+```
+**Example Explained**
+- enqueue() checks if the queue is full.If not, moves rear one step(wrapping around with %) and stores the value there.
+- dequeue() checks if the queue is empty. If not, it takes the value at front and moves front one step.
+- count goes up with every enqueue and down with every enqueue and down with every dequeue.
+
+We added 10, 20, 30, and got them back as 10, 20, 30. First in, First out!
+## Real-Life Example: Take Turns
+Three players play a game. The player at the fron of the queue plays a turn, then goes to the back of the queue.<br>The queue only has room for 3 players, but the game can go on forever. The circular queue reuses the empty spot every time.
+```c
+#include <stdio.h>
+#define MAX 3
+
+int queue[MAX];
+int front = 0;
+int rear = -1;
+int count = 0;
+
+void enqueue(int value){
+    if (count == MAX){
+        printf("Queue is full!\n");
+        return;
+    }
+    rear = (rear + 1) % MAX;
+    queue[rear] = value;
+    count++;
+}
+int dequeue(){
+    if (count == 0){
+        printf("Queue is empty!\n");
+        return -1;
+    }
+    int value = queue[front];
+    front = (front + 1) % MAX;
+    count--;
+    return value;
+}
+int main(){
+    // Three players join the game
+    enqueue(1);
+    enqueue(2);
+    enqueue(3);
+
+    // Play 7 turns
+    for (int turn = 1; turn <= 7; turn++){
+        int player = dequeue(); // The player at the front plays
+        printf("Turn  %d: Player %d\n", turn, player);
+        enqueue(player); // Then goes to the back of the queue
+    }
+    return 0;
+}
+```
+*Tip:* Add a fourth player! Change MAX to 4 and add enqueue(4);
+## Summary
+- A queue adds items at the rear and removes them from the front. First In, First Out(FIFO).
+- enqueue adds an item, dequeue removes an item, and peek looks at the front item.
+- You can build a queue with an array and two indexes: front and rear.
+- A circular queue uses % to reuse empty spots in the array.
+
+Our stacks and queues have fixed size(MAX). What if you do not know how many items you will need?A linked list can grow while the program runs.
